@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Post Generator</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800;900&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --orange: #F26A00;
+  --orange-light: #FF7A10;
+  --black: #0D0D0D;
+  --dark: #161616;
+  --card: #1E1E1E;
+  --border: #2E2E2E;
+  --mid: #555;
+  --light: #888;
+  --white: #F5F5F0;
+  --radius: 3px;
+}
+body { background: var(--black); color: var(--white); font-family: 'Barlow', sans-serif; min-height: 100vh; }
+
+header {
+  background: var(--black);
+  border-bottom: 3px solid var(--orange);
+  padding: 0 32px;
+  display: flex;
+  align-items: center;
+  height: 64px;
+  gap: 12px;
+}
+.logo-icon {
+  width: 38px; height: 38px;
+  background: var(--orange);
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'Barlow Condensed', sans-serif;
+  font-weight: 900; font-size: 0.85rem;
+  color: var(--black); flex-shrink: 0;
+}
+#header-name {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-weight: 900; font-size: 1.5rem;
+  letter-spacing: 2px; text-transform: uppercase;
+  color: var(--white); line-height: 1;
+}
+#header-name.placeholder { color: var(--mid); font-weight: 700; font-size: 1rem; letter-spacing: 1px; text-transform: none; }
+
+.hero-strip {
+  background: var(--orange);
+  padding: 9px 32px;
+  font-family: 'Barlow Condensed', sans-serif;
+  font-weight: 700; font-size: 0.82rem;
+  letter-spacing: 3px; text-transform: uppercase;
+  color: var(--black); text-align: center;
+}
+
+.container { max-width: 1000px; margin: 0 auto; padding: 36px 24px 60px; }
+
+.page-title {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-weight: 900; font-size: 2.8rem;
+  text-transform: uppercase; letter-spacing: 2px;
+  line-height: 1; margin-bottom: 6px;
+}
+.page-title span { color: var(--orange); }
+.page-sub { color: var(--light); font-size: 0.9rem; margin-bottom: 32px; }
+
+.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+@media (max-width: 700px) { .grid { grid-template-columns: 1fr; } .page-title { font-size: 2rem; } }
+
+.panel {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-top: 3px solid var(--orange);
+  border-radius: var(--radius); padding: 24px;
+}
+.panel-title {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-weight: 800; font-size: 1rem;
+  letter-spacing: 3px; text-transform: uppercase;
+  color: var(--orange); margin-bottom: 20px;
+  display: flex; align-items: center; gap: 8px;
+}
+.panel-title::before {
+  content: ''; display: inline-block;
+  width: 3px; height: 14px;
+  background: var(--orange); border-radius: 1px;
+}
+
+label {
+  display: block; font-size: 0.68rem; font-weight: 600;
+  letter-spacing: 2px; text-transform: uppercase;
+  color: var(--mid); margin-bottom: 6px; margin-top: 16px;
+}
+label:first-of-type { margin-top: 0; }
+
+input, select, textarea {
+  width: 100%; background: var(--dark);
+  border: 1px solid var(--border); color: var(--white);
+  font-family: 'Barlow', sans-serif; font-size: 0.9rem;
+  padding: 10px 14px; border-radius: var(--radius);
+  outline: none; transition: border-color 0.15s; -webkit-appearance: none;
+}
+input:focus, select:focus, textarea:focus { border-color: var(--orange); }
+textarea { resize: vertical; min-height: 90px; line-height: 1.6; }
+select {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23F26A00' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right 12px center;
+  padding-right: 36px; cursor: pointer;
+}
+select option { background: #1E1E1E; }
+
+.pill-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 4px; }
+.pill {
+  padding: 7px 16px; border-radius: var(--radius);
+  border: 1px solid var(--border); font-size: 0.78rem;
+  font-weight: 600; letter-spacing: 1px; text-transform: uppercase;
+  cursor: pointer; background: transparent; color: var(--mid);
+  transition: all 0.15s; font-family: 'Barlow', sans-serif;
+}
+.pill:hover { border-color: var(--orange); color: var(--orange-light); }
+.pill.active { background: var(--orange); border-color: var(--orange); color: var(--black); font-weight: 700; }
+
+.btn-generate {
+  width: 100%; margin-top: 24px; padding: 16px;
+  background: var(--orange); color: var(--black);
+  font-family: 'Barlow Condensed', sans-serif;
+  font-weight: 900; font-size: 1.3rem;
+  letter-spacing: 4px; text-transform: uppercase;
+  border: none; border-radius: var(--radius);
+  cursor: pointer; transition: background 0.15s, transform 0.1s;
+}
+.btn-generate:hover { background: var(--orange-light); }
+.btn-generate:active { transform: scale(0.99); }
+.btn-generate:disabled { opacity: 0.35; cursor: not-allowed; }
+
+.output-panel {
+  background: var(--card); border: 1px solid var(--border);
+  border-top: 3px solid var(--orange);
+  border-radius: var(--radius); padding: 24px;
+  display: flex; flex-direction: column;
+}
+.post-box {
+  flex: 1; background: var(--dark);
+  border: 1px solid var(--border); border-radius: var(--radius);
+  padding: 18px; min-height: 220px;
+  font-size: 0.92rem; line-height: 1.75;
+  color: var(--white); white-space: pre-wrap; word-break: break-word;
+}
+.post-box.empty {
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  text-align: center; color: var(--mid); gap: 12px;
+}
+.empty-icon {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-weight: 900; font-size: 2rem;
+  letter-spacing: 2px; color: var(--border);
+}
+
+.loading-wrap { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; min-height: 220px; }
+.loading-text { font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 0.85rem; letter-spacing: 3px; text-transform: uppercase; color: var(--orange); animation: pulse 1.2s ease-in-out infinite; }
+@keyframes pulse { 0%,100%{opacity:0.5} 50%{opacity:1} }
+.loading-bar { width: 80%; height: 3px; background: var(--border); border-radius: 2px; overflow: hidden; }
+.loading-bar-fill { height: 100%; background: var(--orange); border-radius: 2px; animation: load 1.5s ease-in-out infinite; }
+@keyframes load { 0%{width:0%;margin-left:0} 50%{width:60%;margin-left:20%} 100%{width:0%;margin-left:100%} }
+
+.platform-tag {
+  display: inline-block; font-family: 'Barlow Condensed', sans-serif;
+  font-weight: 700; font-size: 0.65rem; letter-spacing: 2px;
+  text-transform: uppercase; padding: 3px 10px;
+  background: var(--orange); color: var(--black);
+  border-radius: var(--radius); margin-bottom: 12px;
+}
+
+.output-actions { display: flex; gap: 10px; margin-top: 14px; }
+.btn-sm {
+  flex: 1; padding: 10px 12px; background: transparent;
+  border: 1px solid var(--border); color: var(--mid);
+  font-family: 'Barlow', sans-serif; font-size: 0.75rem;
+  font-weight: 600; letter-spacing: 1.5px; text-transform: uppercase;
+  border-radius: var(--radius); cursor: pointer; transition: all 0.15s;
+}
+.btn-sm:hover:not(:disabled) { border-color: var(--orange); color: var(--orange); }
+.btn-sm:disabled { opacity: 0.25; cursor: not-allowed; }
+
+.char-count { font-size: 0.7rem; color: var(--mid); text-align: right; margin-top: 8px; letter-spacing: 1px; font-weight: 600; }
+.char-count.warn { color: #E8593C; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo-icon" id="header-initials">?</div>
+  <div id="header-name" class="placeholder">Enter your business name below ↓</div>
+</header>
+
+<div class="hero-strip" id="hero-strip">Your posts, sorted.</div>
+
+<div class="container">
+  <div class="page-title">Your<br><span id="title-name">Post Generator.</span></div>
+  <p class="page-sub" id="page-sub">Tell us the job, we'll write the caption. Ready to copy and post.</p>
+
+  <div class="grid">
+    <div class="panel">
+      <div class="panel-title">Job Details</div>
+
+      <label>Business name</label>
+      <input type="text" id="biz-name" placeholder="e.g. Mick's Concreting" oninput="updateBranding(this.value)">
+
+      <label>Your name (optional)</label>
+      <input type="text" id="tradie-name" placeholder="e.g. Mick">
+
+      <label>Trade</label>
+      <select id="trade">
+        <option value="concreter">Concreter</option>
+        <option value="plumber">Plumber</option>
+        <option value="electrician">Electrician</option>
+        <option value="carpenter">Carpenter</option>
+        <option value="painter">Painter</option>
+        <option value="tiler">Tiler</option>
+        <option value="landscaper">Landscaper</option>
+        <option value="roofer">Roofer</option>
+        <option value="builder">Builder</option>
+        <option value="bricklayer">Bricklayer</option>
+        <option value="welder">Welder</option>
+        <option value="plasterer">Plasterer</option>
+      </select>
+
+      <label>Describe the job</label>
+      <textarea id="job-desc" placeholder="e.g. Just finished a stencil concrete driveway in Reservoir, two-car wide, sandstone pattern, came up unreal..."></textarea>
+
+      <label>Platform</label>
+      <div class="pill-row" id="platform-row">
+        <button class="pill active" data-val="Facebook">Facebook</button>
+        <button class="pill" data-val="Instagram">Instagram</button>
+        <button class="pill" data-val="LinkedIn">LinkedIn</button>
+      </div>
+
+      <label>Tone</label>
+      <div class="pill-row" id="tone-row">
+        <button class="pill active" data-val="casual">Casual</button>
+        <button class="pill" data-val="professional">Professional</button>
+        <button class="pill" data-val="punchy">Punchy</button>
+      </div>
+
+      <button class="btn-generate" id="gen-btn" onclick="generatePost()">⚡ Generate Post</button>
+    </div>
+
+    <div class="output-panel">
+      <div class="panel-title">Your Post</div>
+      <div class="post-box empty" id="post-output">
+        <div class="empty-icon">READY</div>
+        <div style="font-size:0.82rem">Fill in the job details<br>and hit generate</div>
+      </div>
+      <div class="char-count" id="char-count" style="display:none"></div>
+      <div class="output-actions">
+        <button class="btn-sm" id="copy-btn" onclick="copyPost()" disabled>Copy Post</button>
+        <button class="btn-sm" id="regen-btn" onclick="generatePost()" disabled>Regenerate</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  ['platform-row','tone-row'].forEach(id => {
+    document.querySelectorAll(`#${id} .pill`).forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll(`#${id} .pill`).forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+      });
+    });
+  });
+
+  function updateBranding(val) {
+    const name = val.trim();
+    const header = document.getElementById('header-name');
+    const initials = document.getElementById('header-initials');
+    const firstName = name.split(' ')[0];
+
+    if (name) {
+      header.textContent = name;
+      header.classList.remove('placeholder');
+      const words = name.split(' ').filter(Boolean);
+      initials.textContent = words.length >= 2
+        ? (words[0][0] + words[1][0]).toUpperCase()
+        : name.substring(0, 2).toUpperCase();
+      document.getElementById('hero-strip').textContent = `${name} — Your posts, sorted.`;
+      document.getElementById('title-name').textContent = `${name}.`;
+      document.title = `${name} — Post Generator`;
+      document.getElementById('page-sub').textContent = `Tell us the job, ${firstName} — we'll write the caption. Ready to copy and post.`;
+    } else {
+      header.textContent = 'Enter your business name below ↓';
+      header.classList.add('placeholder');
+      initials.textContent = '?';
+      document.getElementById('hero-strip').textContent = 'Your posts, sorted.';
+      document.getElementById('title-name').textContent = 'Post Generator.';
+      document.title = 'Post Generator';
+      document.getElementById('page-sub').textContent = "Tell us the job, we'll write the caption. Ready to copy and post.";
+    }
+  }
+
+  async function generatePost() {
+    const trade = document.getElementById('trade').value;
+    const jobDesc = document.getElementById('job-desc').value.trim();
+    const platform = document.querySelector('#platform-row .pill.active')?.dataset.val || 'Facebook';
+    const tone = document.querySelector('#tone-row .pill.active')?.dataset.val || 'casual';
+    const bizName = document.getElementById('biz-name').value.trim();
+    const tradieName = document.getElementById('tradie-name').value.trim();
+    const output = document.getElementById('post-output');
+    const charCount = document.getElementById('char-count');
+
+    if (!jobDesc) {
+      output.className = 'post-box empty';
+      output.innerHTML = '<div class="empty-icon" style="color:#E8593C">OI!</div><div style="font-size:0.82rem;color:#E8593C">Describe the job first mate</div>';
+      return;
+    }
+
+    document.getElementById('gen-btn').disabled = true;
+    document.getElementById('copy-btn').disabled = true;
+    document.getElementById('regen-btn').disabled = true;
+    charCount.style.display = 'none';
+    output.className = 'post-box';
+    output.innerHTML = `<div class="loading-wrap"><div class="loading-text">Writing your post...</div><div class="loading-bar"><div class="loading-bar-fill"></div></div></div>`;
+
+    const limits = { Facebook: 500, Instagram: 300, LinkedIn: 600 };
+    const limit = limits[platform];
+
+    const prompt = `You are a social media copywriter for Australian tradies. Write a single ${platform} post for a ${trade}${bizName ? ` called "${bizName}"` : ''}${tradieName ? `, written in the first person as ${tradieName}` : ''}.
+
+Job: ${jobDesc}
+
+Rules:
+- Tone: ${tone}
+- Max ${limit} characters
+- Sound like a real Aussie tradie, not a marketing agency
+- Natural Australian slang where it fits (not forced)
+- 3-5 relevant hashtags at the end
+- Facebook/LinkedIn: include a soft call to action
+- Instagram: punchy, visual language, strong hashtags
+- Output ONLY the post. No quotes, no preamble, no explanation.`;
+
+    try {
+      const res = await fetch('https://api.anthropic.com/v1/messages', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          model: 'claude-sonnet-4-20250514',
+          max_tokens: 1000,
+          messages: [{ role: 'user', content: prompt }]
+        })
+      });
+
+      const data = await res.json();
+      const text = data.content?.[0]?.text || 'Something went wrong. Try again.';
+
+      output.className = 'post-box';
+      output.dataset.raw = text;
+      output.innerHTML = `<div class="platform-tag">${platform}</div><div>${escHtml(text)}</div>`;
+
+      const len = text.length;
+      charCount.style.display = 'block';
+      charCount.className = len > limit * 0.9 ? 'char-count warn' : 'char-count';
+      charCount.textContent = `${len} / ${limit} characters`;
+
+      document.getElementById('copy-btn').disabled = false;
+      document.getElementById('regen-btn').disabled = false;
+    } catch(e) {
+      output.className = 'post-box empty';
+      output.innerHTML = '<div class="empty-icon" style="color:#E8593C">ERR</div><div style="font-size:0.82rem;color:#E8593C">Connection error — try again</div>';
+    }
+
+    document.getElementById('gen-btn').disabled = false;
+  }
+
+  function copyPost() {
+    const raw = document.getElementById('post-output').dataset.raw;
+    if (!raw) return;
+    navigator.clipboard.writeText(raw).then(() => {
+      const btn = document.getElementById('copy-btn');
+      btn.textContent = 'Copied ✓';
+      setTimeout(() => btn.textContent = 'Copy Post', 2000);
+    });
+  }
+
+  function escHtml(t) {
+    return t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\n/g,'<br>');
+  }
+</script>
+</body>
+</html>
